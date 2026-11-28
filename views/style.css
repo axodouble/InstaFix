@@ -541,9 +541,19 @@ main {
   text-decoration-color: var(--ink);
 }
 
-.copy-btn {
-  justify-self: start;
+.fixer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
   margin-top: 0.35rem;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-top: 0;
   padding: 0.55rem 0.8rem;
   border: 1px solid var(--rule-strong);
   border-radius: 0;
@@ -641,6 +651,82 @@ main {
 }
 
 /* -------------------------------------------------------------------------
+   Reel download page
+   ------------------------------------------------------------------------- */
+
+.download-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(3rem, 7vw, 6.5rem) var(--pad);
+}
+
+.download-card {
+  width: 100%;
+  max-width: 42rem;
+  padding: clamp(1.6rem, 3.5vw, 2.8rem);
+  background: var(--paper-2);
+  border: 1px solid var(--rule-strong);
+  border-top: 3px solid var(--green);
+}
+
+.download-card h1 {
+  max-width: 12ch;
+  font-size: clamp(2.8rem, 6vw, 4.8rem);
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+}
+
+.download-card h1 .green { color: var(--green); }
+
+.download-copy {
+  max-width: 32rem;
+  margin: 1.5rem 0 0;
+  color: var(--ink-2);
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.download-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.4rem;
+  margin-top: 2rem;
+}
+
+.download-alt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--green);
+  color: var(--green-deep);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  transition: color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out);
+}
+
+.download-alt:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.download-note {
+  margin: 1.4rem 0 0;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.07em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+/* -------------------------------------------------------------------------
    Smaller screens
    ------------------------------------------------------------------------- */
 
@@ -687,6 +773,10 @@ main {
   .hero { padding-top: 2.5rem; padding-bottom: 3rem; }
   .hero h1 { font-size: clamp(2.9rem, 13vw, 4.2rem); }
   .lede { font-size: 1.1rem; }
+
+  .download-main { padding-top: 2.5rem; padding-bottom: 3rem; }
+  .download-card h1 { font-size: clamp(2.6rem, 12vw, 3.6rem); }
+  .download-actions { align-items: flex-start; flex-direction: column; }
 
   .footer-main { align-items: flex-start; flex-direction: column; }
 }

@@ -16,3 +16,9 @@ type OEmbedData struct {
 	Text string
 	URL  string
 }
+
+// DownloadData is the small view model for a reel's human download page.
+type DownloadData struct {
+	PostID string
+	URL    string
+}

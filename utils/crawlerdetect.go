@@ -31,7 +31,6 @@ var knownBots = []string{
 	"node",
 	"mastodon",
 	"http.rb",
-	"discord",
 	"ruby",
 	"bun/",
 	"fiddler",

@@ -14,6 +14,7 @@
 !*.js
 !*.css
 !*.svg
+!*.jade
 !go.sum
 !go.mod
 

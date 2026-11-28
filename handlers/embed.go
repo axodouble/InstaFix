@@ -50,6 +50,14 @@ func getSharePostID(postID string) (string, error) {
 	return postID, nil
 }
 
+// isReelPath reports whether this route is a reel, reel alias, or TV post.
+// Image posts, carousels, and stories keep their normal redirect behaviour.
+func isReelPath(path string) bool {
+	return strings.Contains(path, "/reel/") ||
+		strings.Contains(path, "/reels/") ||
+		strings.Contains(path, "/tv/")
+}
+
 func Embed(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	viewsData := &model.ViewsData{}
@@ -108,10 +116,15 @@ func Embed(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// If User-Agent is not bot, redirect to Instagram
+	// If User-Agent is not bot, redirect to Instagram. Reels get a small
+	// download page instead, so a browser can save the video without a scrape.
 	viewsData.Title = "InstaFix"
 	viewsData.URL = "https://instagram.com" + strings.Replace(r.URL.RequestURI(), "/"+mediaNumParams, "", 1)
 	if !utils.IsBot(r.Header.Get("User-Agent")) {
+		if isReelPath(r.URL.Path) {
+			views.Download(&model.DownloadData{PostID: postID, URL: viewsData.URL}, w)
+			return
+		}
 		http.Redirect(w, r, viewsData.URL, http.StatusFound)
 		return
 	}
