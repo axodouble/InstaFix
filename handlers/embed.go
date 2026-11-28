@@ -164,6 +164,10 @@ func Embed(w http.ResponseWriter, r *http.Request) {
 		sb.WriteString("/")
 		sb.WriteString(strconv.Itoa(max(1, mediaNum)))
 		viewsData.VideoURL = sb.String()
+		// Reels are portrait 9:16. Set player dimensions so the embed player
+		// box is sized (Discord ignores 0).
+		viewsData.Width = 400
+		viewsData.Height = 400
 
 		scheme := "http"
 		if r.TLS != nil {
