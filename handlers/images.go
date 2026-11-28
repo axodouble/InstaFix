@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	scraper "instafix/handlers/scraper"
 	"net/http"
 	"strconv"
 
@@ -16,9 +15,13 @@ func Images(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	item, err := scraper.GetData(postID)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+	item, err := getMediaData(postID)
+	if err != nil || item == nil || len(item.Medias) == 0 {
+		// The post could not be scraped (e.g. Instagram checkpointed it) or
+		// has no media. Return 404 rather than a bare 500: from the client's
+		// perspective the media simply does not exist, and we must not leak
+		// internal error text.
+		http.NotFound(w, r)
 		return
 	}
 

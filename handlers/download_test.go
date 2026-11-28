@@ -80,6 +80,32 @@ func TestDownloadRedirectsWhenLookupFails(t *testing.T) {
 	}
 }
 
+func TestVideosReturns404WhenLookupFails(t *testing.T) {
+	withFakeMedia(t, nil, errors.New("checkpoint"))
+
+	router := chi.NewRouter()
+	router.Get("/videos/{postID}/{mediaNum}", Videos)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/videos/C7W7wLgOe18/1", nil))
+
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("status = %d, want %d (must not be a bare 500): %s", rec.Code, http.StatusNotFound, rec.Body.String())
+	}
+}
+
+func TestImagesReturns404WhenLookupFails(t *testing.T) {
+	withFakeMedia(t, nil, errors.New("checkpoint"))
+
+	router := chi.NewRouter()
+	router.Get("/images/{postID}/{mediaNum}", Images)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/images/C7W7wLgOe18/1", nil))
+
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("status = %d, want %d (must not be a bare 500): %s", rec.Code, http.StatusNotFound, rec.Body.String())
+	}
+}
+
 func TestIsReelPath(t *testing.T) {
 	cases := map[string]bool{
 		"/reel/ABC/":         true,
