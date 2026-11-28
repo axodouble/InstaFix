@@ -30,6 +30,8 @@ RUN GOOS=linux GOARCH=$TARGETARCH go build -tags netgo,osusergo -ldflags '-extld
 FROM scratch
 # the test program:
 COPY --from=app-builder /app/instafix /instafix
+# the stylesheet served at /style.css (http.ServeFile reads it from disk at runtime):
+COPY --from=app-builder /app/views/style.css /views/style.css
 # the tls certificates:
 # NB: this pulls directly from the upstream image, which already has ca-certificates:
 COPY --from=alpine:latest /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/

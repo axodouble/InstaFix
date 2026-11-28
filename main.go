@@ -10,6 +10,7 @@ import (
 	"net/http"
 	_ "net/http/pprof"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -97,7 +98,7 @@ func main() {
 	r.Get("/oembed", handlers.OEmbed)
 	r.Get("/style.css", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
-		http.ServeFile(w, r, "views/style.css")
+		http.ServeFile(w, r, styleCSSPath())
 	})
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -108,6 +109,19 @@ func main() {
 	if err := http.ListenAndServe(*listenAddr, r); err != nil {
 		slog.Error("Failed to listen", "err", err)
 	}
+}
+
+// styleCSSPath locates the stylesheet next to the executable's views/
+// directory (Docker scratch image), falling back to the working directory
+// (local dev: repo root with views/ in it).
+func styleCSSPath() string {
+	if exe, err := os.Executable(); err == nil {
+		p := filepath.Join(filepath.Dir(exe), "views", "style.css")
+		if _, err := os.Stat(p); err == nil {
+			return p
+		}
+	}
+	return filepath.Join("views", "style.css")
 }
 
 // Remove cache from Pebble if already expired
