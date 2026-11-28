@@ -9,29 +9,47 @@ html(lang="en")
   head
     meta(charset="utf-8")
     meta(name="viewport", content="width=device-width, initial-scale=1")
+    meta(name="theme-color", content="#2E7D6B")
     meta(property="og:title", content="InstaFix")
     meta(property="og:site_name", content="InstaFix")
     meta(property="og:description", content="Fix Instagram embeds in Discord (and Telegram!)")
     title InstaFix
     link(rel="icon", href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100%'><text y='.9em' font-size='90'>🛠</text></svg>")
-    link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/@picocss/pico@1.5.13/css/pico.min.css")
+    link(rel="stylesheet", href="/style.css")
 
   body
-    main.container(style="max-width: 35rem")
-      hgroup
-        h1 InstaFix
-        h2 Fix Instagram embeds in Discord (and Telegram!)
-      p InstaFix serves fixed Instagram image and video embeds. Heavily inspired by fxtwitter.com.
-      
-      section
-        header
-          h3(style="margin-bottom: 4px") How to Use
-          ul 
-            li Add dd before instagram.com to fix embeds, or
-            li To get direct media embed, add `d.dd` before `instagram.com`.
-        video(src="https://user-images.githubusercontent.com/72781956/168544556-31009b0e-62e8-4d4c-909b-434ad146e118.mp4", controls="controls", muted="muted", style="width: 100%; max-height: 100%")
+    .topline
+    main(style="max-width: 35rem; margin: 0 auto; padding: 3rem clamp(1.25rem, 4vw, 3rem) 0")
+      .kicker InstaFix
+      h1(style="font-size: clamp(2.5rem, 7vw, 3.75rem); letter-spacing: -0.05em") Fix Instagram embeds
+      p(style="margin-top: 1.25rem; color: var(--ink-2); font-size: 1.2rem; line-height: 1.45")
+        | Instagram posts don't embed in Discord or Telegram. InstaFix serves fixed image and video embeds for them. Heavily inspired by fxtwitter.com.
+
+      section(style="margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--rule)")
+        h3(style="font-size: 1.1rem; margin-bottom: 1rem") How to use
+        ul
+          li Paste an Instagram link into the chat — the media embeds directly.
+          li To get the full rich embed instead, add `?direct=0` to the InstaFix URL.
+
+      section(style="margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--rule)")
+        h3(style="font-size: 1.1rem; margin-bottom: 1rem") Build a fixed URL
+        p(style="color: var(--ink-2); font-size: 1rem; margin-bottom: 1rem") Paste an Instagram link to get the InstaFix version that embeds.
+        form#urlform
+          input#urlin(type="url", placeholder="https://www.instagram.com/reel/…", required, style="width: 100%; padding: 0.8rem 1rem; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); font-family: var(--font-mono); font-size: 0.875rem")
+          .actions(style="display: flex; align-items: center; gap: 1rem; margin-top: 0.9rem")
+            button.btn(type="submit") Fix it
+            a#copybtn.btn(type="button", style="background: transparent; color: var(--ink); border-color: var(--rule-strong); display: none") Copy
+          output#result(style="display: none; margin-top: 1rem; padding: 0.8rem 1rem; background: var(--green-soft); color: var(--ink); font-family: var(--font-mono); font-size: 0.875rem; overflow-wrap: anywhere")
+
+      section(style="margin-top: 2.5rem")
+        video(src="https://user-images.githubusercontent.com/72781956/168544556-31009b0e-62e8-4d4c-909b-434ad146e118.mp4", controls="controls", muted="muted", style="width: 100%; max-height: 100%; border: 1px solid var(--rule)")
           | Your browser does not support the video tag.
-        hr
-        small: a(href="https://github.com/Wikidepia/InstaFix", target="_blank") Source code available in GitHub!
-        br
-        small • Instagram is a trademark of Instagram, Inc. This app is not affiliated with Instagram, Inc.
+
+      footer(style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); font-family: var(--font-display); font-size: 0.8125rem; line-height: 1.7; color: var(--ink-2)")
+        a.btn(href="https://github.com/Wikidepia/InstaFix", target="_blank") View source on GitHub
+        p(style="margin-top: 1rem")
+          | InstaFix is open source — the code is available on GitHub.
+          br
+          | • Instagram is a trademark of Instagram, Inc. This app is not affiliated with Instagram, Inc.
+    :javascript
+      (function(){var f=document.getElementById("urlform"),i=document.getElementById("urlin"),o=document.getElementById("result"),c=document.getElementById("copybtn"),cur="";function fix(u){try{var p=new URL(u);if(!/(^|\.)instagram\.com$/.test(p.hostname))return"";var h=p.hostname.replace(/^www\./,""),q=p.search&&p.search!=="?direct=0"?p.search:"";return"https://"+h+p.pathname+q}catch(e){return""}}f.addEventListener("submit",function(e){e.preventDefault();var r=fix(i.value);if(!r){i.focus();return}cur=r;o.textContent=r;o.style.display="block";c.href=r;c.style.display="inline-flex"});c.addEventListener("click",function(e){e.preventDefault();if(navigator.clipboard){navigator.clipboard.writeText(cur).then(function(){c.textContent="Copied!";setTimeout(function(){c.textContent="Copy"},1500)})}else{var t=document.createElement("textarea");t.value=cur;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}})})();
