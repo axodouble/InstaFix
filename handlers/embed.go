@@ -76,7 +76,9 @@ func Embed(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	isDirect, _ := strconv.ParseBool(urlQuery.Get("direct"))
+	// Direct is the default; use direct=0 to get the full rich embed
+	directParam := urlQuery.Get("direct")
+	isDirect := directParam != "0"
 	isGallery, _ := strconv.ParseBool(urlQuery.Get("gallery"))
 
 	// Get direct/gallery from header too, nginx query params is pain in the ass
