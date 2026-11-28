@@ -1,0 +1,124 @@
+# Build and publish the InstaFix container image on Forgejo (git.jas.pe),
+# alongside the existing GitHub Actions workflow (.github/workflows/build.yml).
+#
+# Modelled on the cattail Forgejo CI. Two deliberate differences from the
+# GitHub workflow:
+#
+#   1. No QEMU step. The Dockerfile pins its build stage to BUILDPLATFORM and
+#      cross-compiles with GOOS/GOARCH, so every architecture builds natively
+#      on the runner — no emulation.
+#
+#   2. The registry is git.jas.pe (the same host as the code), and pushing
+#      needs a hand-made access token. Forgejo's automatic Actions token
+#      cannot write packages (it 401s with "reqPackageAccess"), and Forgejo
+#      ignores GitHub's `permissions:` key. Create a token with the
+#      write:package scope and store it as the repository secret REGISTRY_TOKEN
+#      (and REGISTRY_USER only if that token belongs to a bot account):
+#
+#        Settings -> Applications -> Access Tokens  (scope: write:package)
+#
+# Publishing happens on v* tags. Pushes to main build without pushing, so a
+# broken main is caught without churning the registry with unwanted tags.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # The Forgejo registry lives on the same host as the code, so
+  # github.repository is already the whole image path.
+  IMAGE: git.jas.pe/${{ github.repository }}
+
+jobs:
+  test:
+    # Match this to a label your Forgejo runner actually registered.
+    # `forgejo-runner register` offers ubuntu-latest by default; some
+    # instances use `docker` instead.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: https://github.com/actions/checkout@v4
+
+      - uses: https://github.com/actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "these files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test
+        run: go test ./...
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: https://github.com/actions/checkout@v4
+
+      # No QEMU: the Dockerfile cross-compiles (see header).
+      - uses: https://github.com/docker/setup-buildx-action@v3
+
+      # The automatic Actions token cannot push packages; a hand-made
+      # write:package token (secret REGISTRY_TOKEN) is required.
+      - name: check the registry credentials exist
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          if [ -z "${TOKEN:-}" ]; then
+            echo "::error::REGISTRY_TOKEN is not set. Create an access token with the write:package scope and add it as a repository secret — the automatic Actions token cannot push packages."
+            exit 1
+          fi
+
+      - name: log in to the registry
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: https://github.com/docker/login-action@v3
+        with:
+          registry: git.jas.pe
+          username: ${{ secrets.REGISTRY_USER || github.repository_owner }}
+          password: ${{ secrets.REGISTRY_TOKEN }}
+
+      - name: work out the image tags
+        id: meta
+        run: |
+          set -eu
+          # buildx wants a tag even when it is not pushing, and a pull
+          # request's ref_name is "5/merge", which is not a legal docker
+          # tag. Non-tag builds get a fixed throwaway name; they never
+          # push, so the name goes nowhere.
+          {
+            echo 'tags<<TAGS_EOF'
+            if [ "${GITHUB_REF#refs/tags/}" != "$GITHUB_REF" ]; then
+              echo "$IMAGE:$GITHUB_REF_NAME"
+              echo "$IMAGE:latest"
+            else
+              echo "$IMAGE:ci"
+            fi
+            echo 'TAGS_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: https://github.com/docker/build-push-action@v5
+        with:
+          context: .
+          platforms: linux/arm,linux/arm64,linux/amd64
+          # A push needs a tag; a main build never publishes one, so it only
+          # has to prove the Dockerfile still builds on every arch.
+          push: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          tags: ${{ steps.meta.outputs.tags }}
+          # Forgejo's registry wants a plain multi-arch manifest; the
+          # provenance attestation buildx adds by default shows up as a
+          # bogus "unknown/unknown" platform entry in the package view.
+          provenance: false

@@ -17,6 +17,12 @@
 !README.md
 !LICENSE
 
+# CI workflow files (GitHub Actions and Forgejo Actions)
+!.github/workflows/
+!.github/workflows/*
+!.forgejo/workflows/
+!.forgejo/workflows/*
+
 # !Makefile
 
 # ...even if they are in subdirectories
