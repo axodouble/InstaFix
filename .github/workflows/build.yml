@@ -1,6 +1,8 @@
 name: Wikidepia/InstaFix
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
 env:
   REGISTRY: ghcr.io
@@ -23,24 +25,38 @@ jobs:
       - name: Setup BuildX
         uses: docker/setup-buildx-action@aa33708b10e362ff993539393ff100fa93ed6a27 # v3.5.0
 
+      # Publishing happens on v* tags. Pushes to main build without pushing,
+      # so a broken main is caught without churning the registry.
       - name: Log in to the Container registry
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract metadata (tags, labels) for Docker
+      # buildx wants a tag even when it is not pushing. Tag builds publish
+      # the version and latest; everything else gets a throwaway tag that
+      # never leaves the runner.
+      - name: Work out the image tags
         id: meta
-        uses: docker/metadata-action@8e5442c4ef9f78752691e2d8f8d19755c6f78e81 # v5.5.1
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+        run: |
+          {
+            echo 'tags<<TAGS_EOF'
+            if [ "${GITHUB_REF#refs/tags/}" != "$GITHUB_REF" ]; then
+              echo "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${GITHUB_REF_NAME}"
+              echo "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"
+            else
+              echo "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:ci"
+            fi
+            echo 'TAGS_EOF'
+          } >> "$GITHUB_OUTPUT"
+        shell: bash
 
       - name: Build and push Docker image
         uses: docker/build-push-action@5176d81f87c23d6fc96624dfdbcd9f3830bbe445 # v6.5.0
         with:
           context: .
           platforms: linux/arm, linux/arm64, linux/amd64
-          push: true
+          push: ${{ startsWith(github.ref, 'refs/tags/v') }}
           tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
