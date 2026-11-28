@@ -1,18 +1,22 @@
 /* InstaFix — light green theme, adapted from jas.pe */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --paper: oklch(0.963 0.011 87);
-  --paper-2: oklch(0.929 0.016 86);
-  --ink: oklch(0.217 0.007 164);
-  --ink-2: oklch(0.436 0.014 162);
-  --ink-3: oklch(0.520 0.012 160);
-  --rule: oklch(0.853 0.019 86);
-  --rule-strong: oklch(0.780 0.020 86);
-  --green: oklch(0.464 0.082 179);
-  --green-deep: oklch(0.365 0.063 179);
-  --green-soft: oklch(0.920 0.040 179);
+  --wallpaper: url("/jas_tile_dark.svg");
+  --texture: url("/jas_texture_dark.svg");
+
+  --paper: oklch(0.190 0.007 164);
+  --paper-2: oklch(0.235 0.008 164);
+  --paper-glass: oklch(0.190 0.007 164 / 0.86);
+  --ink: oklch(0.946 0.013 87);
+  --ink-2: oklch(0.780 0.012 160);
+  --ink-3: oklch(0.640 0.012 160);
+  --rule: oklch(0.310 0.015 161);
+  --rule-strong: oklch(0.400 0.015 161);
+  --green: oklch(0.780 0.110 179);
+  --green-deep: oklch(0.860 0.080 179);
+  --green-soft: oklch(0.280 0.040 179);
 
   --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --font-body: Georgia, "Times New Roman", serif;
@@ -28,7 +32,7 @@
 *::after { box-sizing: border-box; }
 
 html {
-  background: var(--paper);
+  background: var(--wallpaper);
   color: var(--ink);
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
@@ -63,7 +67,7 @@ a:hover { color: var(--ink); }
 
 ::selection {
   background: var(--green);
-  color: var(--paper);
+  color: var(--ink);
 }
 
 :focus-visible {
@@ -74,6 +78,72 @@ a:hover { color: var(--ink); }
 .topline {
   height: 4px;
   background: var(--green);
+}
+
+/* Sticky brand bar: a glassy sheet of the transparent texture, blurred over
+   the tiling wallpaper so the pattern shows through it. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.85rem clamp(1.25rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--texture);
+  background-size: cover;
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  pointer-events: none;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  color: var(--green);
+}
+
+/* The main column: the full (opaque) texture as its surface, hairline rules
+   on both edges, floating on the tiling wallpaper. */
+.shell {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.25rem, 4vw, 3rem) clamp(3rem, 6vw, 5rem);
+  background: var(--texture);
+  border-inline: 1px solid var(--rule);
+}
+
+code {
+  padding: 0.08em 0.28em;
+  border-radius: 2px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.82em;
 }
 
 .kicker {
@@ -123,10 +193,3 @@ a:hover { color: var(--ink); }
   color: var(--paper);
 }
 
-code {
-  padding: 0.08em 0.28em;
-  background: var(--paper-2);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.82em;
-}

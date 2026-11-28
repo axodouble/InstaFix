@@ -100,6 +100,12 @@ func main() {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		http.ServeFile(w, r, styleCSSPath())
 	})
+	r.Get("/jas_tile_dark.svg", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, viewFile("jas_tile_dark.svg"))
+	})
+	r.Get("/jas_texture_dark.svg", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, viewFile("jas_texture_dark.svg"))
+	})
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		views.Home(w)
@@ -111,18 +117,20 @@ func main() {
 	}
 }
 
-// styleCSSPath locates the stylesheet next to the executable's views/
-// directory (Docker scratch image), falling back to the working directory
+// viewFile locates a file in the views/ directory next to the executable
+// (Docker scratch image), falling back to the working directory
 // (local dev: repo root with views/ in it).
-func styleCSSPath() string {
+func viewFile(name string) string {
 	if exe, err := os.Executable(); err == nil {
-		p := filepath.Join(filepath.Dir(exe), "views", "style.css")
+		p := filepath.Join(filepath.Dir(exe), "views", name)
 		if _, err := os.Stat(p); err == nil {
 			return p
 		}
 	}
-	return filepath.Join("views", "style.css")
+	return filepath.Join("views", name)
 }
+
+func styleCSSPath() string { return viewFile("style.css") }
 
 // Remove cache from Pebble if already expired
 func evictCache() {
