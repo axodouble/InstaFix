@@ -22,6 +22,8 @@ html(lang="en")
     meta(property="og:description", content="Fix Instagram embeds in Discord and Telegram.")
     meta(name="description", content="InstaFix turns Instagram links into rich, playable embeds for Discord and Telegram. Free and open source.")
     title InstaFix — Instagram embeds that work
+    script.
+      (function(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}var r=document.documentElement;if(t==="light"||t==="dark"){r.style.colorScheme=t}r.dataset.theme=(t==="light"||t==="dark")?t:"system";r.classList.add("js-theme")})();
     link(rel="icon", type="image/svg+xml", href="/jas.svg")
     link(rel="apple-touch-icon", href="/jas.svg")
     link(rel="preconnect", href="https://fonts.googleapis.com")
@@ -133,3 +135,5 @@ html(lang="en")
               +arrowUpRight()
 
         p.trademark Instagram is a trademark of Instagram, Inc. This app is not affiliated with Instagram, Inc.
+
+    script(src="/home.js", defer)

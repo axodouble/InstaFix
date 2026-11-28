@@ -32,6 +32,7 @@ FROM scratch
 COPY --from=app-builder /app/instafix /instafix
 # the static assets served at runtime (http.ServeFile reads them from disk):
 COPY --from=app-builder /app/views/style.css /views/style.css
+COPY --from=app-builder /app/views/home.js /views/home.js
 COPY --from=app-builder /app/views/jas.svg /views/jas.svg
 COPY --from=app-builder /app/views/jas_tile_light.svg /views/jas_tile_light.svg
 COPY --from=app-builder /app/views/jas_tile_dark.svg /views/jas_tile_dark.svg

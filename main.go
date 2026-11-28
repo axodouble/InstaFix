@@ -100,6 +100,10 @@ func main() {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		http.ServeFile(w, r, styleCSSPath())
 	})
+	r.Get("/home.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		http.ServeFile(w, r, viewFile("home.js"))
+	})
 	for _, name := range []string{
 		"jas.svg",
 		"jas_tile_light.svg",
