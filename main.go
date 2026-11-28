@@ -100,12 +100,20 @@ func main() {
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")
 		http.ServeFile(w, r, styleCSSPath())
 	})
-	r.Get("/jas_tile_dark.svg", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, viewFile("jas_tile_dark.svg"))
-	})
-	r.Get("/jas_texture_dark.svg", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, viewFile("jas_texture_dark.svg"))
-	})
+	for _, name := range []string{
+		"jas.svg",
+		"jas_tile_light.svg",
+		"jas_tile_dark.svg",
+		"jas_texture_light.svg",
+		"jas_texture_dark.svg",
+		"jas_texture_light_transparent.svg",
+		"jas_texture_dark_transparent.svg",
+	} {
+		name := name
+		r.Get("/"+name, func(w http.ResponseWriter, r *http.Request) {
+			http.ServeFile(w, r, viewFile(name))
+		})
+	}
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		views.Home(w)

@@ -3,64 +3,133 @@
 mixin for(golang)
 	#cmd Precompile jade templates to #{golang} code.
 
+mixin arrowUpRight()
+  svg.arrow-icon(width="1em", height="1em", viewBox="48 48 160 160", fill="none", aria-hidden="true", focusable="false")
+    line(x1="64", y1="192", x2="192", y2="64", stroke="currentColor", stroke-linecap="round", stroke-linejoin="round", stroke-width="16")
+    polyline(points="88 64 192 64 192 168", stroke="currentColor", stroke-linecap="round", stroke-linejoin="round", stroke-width="16")
+
 doctype html
 html(lang="en")
 
   head
     meta(charset="utf-8")
     meta(name="viewport", content="width=device-width, initial-scale=1")
-    meta(name="theme-color", content="#0E1A17")
+    meta(name="color-scheme", content="light dark")
+    meta(name="theme-color", content="#F6F3E8", media="(prefers-color-scheme: light)")
+    meta(name="theme-color", content="#0E1A17", media="(prefers-color-scheme: dark)")
     meta(property="og:title", content="InstaFix")
     meta(property="og:site_name", content="InstaFix")
-    meta(property="og:description", content="Fix Instagram embeds in Discord (and Telegram!)")
-    title InstaFix
-    link(rel="icon", href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100%'><text y='.9em' font-size='90'>🛠</text></svg>")
+    meta(property="og:description", content="Fix Instagram embeds in Discord and Telegram.")
+    meta(name="description", content="InstaFix turns Instagram links into rich, playable embeds for Discord and Telegram. Free and open source.")
+    title InstaFix — Instagram embeds that work
+    link(rel="icon", type="image/svg+xml", href="/jas.svg")
+    link(rel="apple-touch-icon", href="/jas.svg")
+    link(rel="preconnect", href="https://fonts.googleapis.com")
+    link(rel="preconnect", href="https://fonts.gstatic.com", crossorigin)
+    link(rel="stylesheet", href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..900&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,300..700&display=swap")
     link(rel="stylesheet", href="/style.css")
 
   body
+    a.skip-link(href="#main") Skip to content
     .topline
-    header.site-header
-      a.brand(href="/")
-        :html
-          <svg class="brand-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm9.4 4.6 1.9-1.4a.8.8 0 0 0 .2-.9l-1.8-3.1a.8.8 0 0 0-.8-.4l-2.2.3a6.6 6.6 0 0 0-1.5-.9l-.3-2.2a.8.8 0 0 0-.7-.6H11a.8.8 0 0 0-.8.6l-.3 2.2c-.5.2-1 .5-1.5.9l-2.2-.3a.8.8 0 0 0-.8.4L3.6 9.3a.8.8 0 0 0 .2.9l1.9 1.4a6.7 6.7 0 0 0 0 1.8l-1.9 1.4a.8.8 0 0 0-.2.9l1.8 3.1c.2.3.5.5.8.4l2.2-.3c.5.4 1 .7 1.5.9l.3 2.2c0 .4.3.6.8.6h2a.8.8 0 0 0 .7-.6l.3-2.2c.5-.2 1-.5 1.5-.9l2.2.3c.4.1.7-.1.8-.4l1.8-3.1a.8.8 0 0 0-.2-.9l-1.9-1.4c.1-.6.1-1.2 0-1.8Z"/></svg>
+    .shell
+      header.site-header
+        a.brand(href="/")
+          svg.brand-mark(viewBox="0 -3 195 195", aria-hidden="true", focusable="false")
+            path(fill="currentColor", d="m73.39,0L0,86.02c15.01,24.48,43.89,71.54,59.12,96.37,27.11-6.52,83.11-20,109.93-26.44,2.28-29.24,6.52-83.24,8.82-112.73L73.39,0Zm86.26,147.92c-23.89,5.75-71.6,17.22-95.8,23.05-14.18-23.11-37.46-61.06-51.53-83.99L76.28,12.02l91.05,37.67-7.68,98.23Z")
+            path(fill="currentColor", d="m29.86,119.71l32.89,53.61,98.9-23.79,4.46-56.98-19.06-50.9-17.63,27.2-23.23-45.67-23,47.32-9.66-12.16-43.67,61.38Zm44.39-30.82h0s-5.19,10.69-5.19,10.69l-9.97,4.03-11.76,9.35,26.43-37.15.5,13.08Zm34.65-21.52l-26.05,27.43,23.54-48.44,1.31,2.58,1.2,18.43Zm36.24,6.26l-21.38,22.34,4.33-10.86,17.34-26.74-.28,15.27Z")
           | InstaFix
-      nav(style="display: flex; gap: 1.4rem")
-        a(href="https://github.com/axodouble/InstaFix", target="_blank", rel="noopener", style="color: var(--ink-2); font-family: var(--font-display); font-size: 0.6875rem; letter-spacing: 0.10em; text-transform: uppercase; text-decoration: none") GitHub
-        a(href="https://git.jas.pe/axodouble/instafix", target="_blank", rel="noopener", style="color: var(--ink-2); font-family: var(--font-display); font-size: 0.6875rem; letter-spacing: 0.10em; text-transform: uppercase; text-decoration: none") git.jas.pe
 
-    main.shell
-      .kicker Open source
-      h1(style="font-size: clamp(2.5rem, 7vw, 3.75rem); letter-spacing: -0.05em") Fix Instagram embeds
-      p(style="margin-top: 1.25rem; color: var(--ink-2); font-size: 1.2rem; line-height: 1.5")
-        | Instagram posts don&#39;t embed in Discord or Telegram. InstaFix serves fixed image and video embeds for them. Heavily inspired by fxtwitter.com.
+        nav.site-nav(aria-label="Primary")
+          a(href="https://github.com/axodouble/InstaFix", target="_blank", rel="noopener")
+            | GitHub
+            +arrowUpRight()
+          a(href="https://git.jas.pe/axodouble/instafix", target="_blank", rel="noopener")
+            | git.jas.pe
+            +arrowUpRight()
 
-      section(style="margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--rule)")
-        h3(style="font-size: 1.1rem; margin-bottom: 1rem") How to use
-        ul
-          li Paste an Instagram link into the chat — the media embeds directly.
-          li To get the full rich embed instead, add <code>?direct=0</code> to the InstaFix URL.
+          button.theme-toggle(type="button", aria-label="Theme: system", title="Theme: system")
+            svg.theme-icon.theme-icon-system(viewBox="0 0 24 24", fill="none", stroke="currentColor", stroke-width="1.4", stroke-linecap="round", stroke-linejoin="round", aria-hidden="true")
+              circle(cx="12", cy="12", r="8")
+              path(d="M12 4 A8 8 0 0 1 12 20 Z", fill="currentColor", stroke="none")
+            svg.theme-icon.theme-icon-light(viewBox="0 0 24 24", fill="none", stroke="currentColor", stroke-width="1.4", stroke-linecap="round", stroke-linejoin="round", aria-hidden="true")
+              circle(cx="12", cy="12", r="4")
+              path(d="M12 2v2")
+              path(d="M12 20v2")
+              path(d="m4.93 4.93 1.41 1.41")
+              path(d="m17.66 17.66 1.41 1.41")
+              path(d="M2 12h2")
+              path(d="M20 12h2")
+              path(d="m6.34 17.66-1.41 1.41")
+              path(d="m19.07 4.93-1.41 1.41")
+            svg.theme-icon.theme-icon-dark(viewBox="0 0 24 24", fill="none", stroke="currentColor", stroke-width="1.4", stroke-linecap="round", stroke-linejoin="round", aria-hidden="true")
+              path(d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z")
 
-      section(style="margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--rule)")
-        h3(style="font-size: 1.1rem; margin-bottom: 1rem") Build a fixed URL
-        p(style="color: var(--ink-2); font-size: 1rem; margin-bottom: 1rem") Paste an Instagram link to get the InstaFix version that embeds.
-        form#urlform
-          input#urlin(type="url", placeholder="https://www.instagram.com/reel/…", required, style="width: 100%; padding: 0.8rem 1rem; border: 1px solid var(--rule-strong); background: var(--paper-glass); color: var(--ink); font-family: var(--font-mono); font-size: 0.875rem")
-          .actions(style="display: flex; align-items: center; gap: 1rem; margin-top: 0.9rem")
-            button.btn(type="submit") Fix it
-            a#copybtn.btn(type="button", style="background: transparent; color: var(--ink); border-color: var(--rule-strong); display: none") Copy
-          output#result(style="display: none; margin-top: 1rem; padding: 0.8rem 1rem; background: var(--green-soft); color: var(--ink); font-family: var(--font-mono); font-size: 0.875rem; overflow-wrap: anywhere")
+      main#main
+        section.hero
+          .hero-copy
+            p.kicker Open source · Discord + Telegram
+            h1 Fix Instagram <span class="green">embeds.</span>
+            p.lede Instagram links don&#39;t unfurl in chat. InstaFix turns them into rich, playable previews — no app, no account, nothing to install.
+            p.hero-note
+              span
+                | Heavily inspired by 
+                a(href="https://fxtwitter.com", target="_blank", rel="noopener") fxtwitter
+                | .
+              span.dot(aria-hidden="true") ·
+              a(href="https://user-images.githubusercontent.com/72781956/168544556-31009b0e-62e8-4d4c-909b-434ad146e118.mp4", target="_blank", rel="noopener")
+                | Watch the 13s demo
+                +arrowUpRight()
 
-      section(style="margin-top: 2.5rem")
-        video(src="https://user-images.githubusercontent.com/72781956/168544556-31009b0e-62e8-4d4c-909b-434ad146e118.mp4", controls="controls", muted="muted", style="width: 100%; max-height: 100%; border: 1px solid var(--rule)")
-          | Your browser does not support the video tag.
+          aside.fixer
+            p.fixer-kicker Fix a link
+            h2 Paste a post URL
+            form#urlform(novalidate)
+              label.sr-only(for="urlin") Instagram post URL
+              input#urlin(type="url", name="url", placeholder="https://instagram.com/p/…", autocomplete="off", spellcheck="false", required, aria-describedby="fixer-hint")
+              button.btn(type="submit") Fix it
+            p#fixer-hint.fixer-hint
+              | Any post, reel, or story link. In a hurry? Replace 
+              code instagram.com
+              |  with 
+              code m.jas.pe
+              |  by hand.
+            p.fixer-fine
+              | Direct media by default. Add 
+              code ?direct=0
+              |  for the full caption.
+            p#fixer-error.fixer-error(hidden, role="status", aria-live="polite")
+            div#fixer-output.fixer-output(hidden, aria-live="polite")
+              span.fixer-label Your fixed link
+              a#result-link.fixer-url(href="#", target="_blank", rel="noopener")
+              button#copybtn.copy-btn(type="button") Copy
+              span#copy-status.sr-only(role="status", aria-live="polite")
+            noscript
+              p.fixer-fine
+                | This tool needs JavaScript. Replace 
+                code instagram.com
+                |  with 
+                code m.jas.pe
+                |  in any link instead.
 
-      footer(style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); font-family: var(--font-display); font-size: 0.8125rem; line-height: 1.7; color: var(--ink-2)")
-        .actions(style="display: flex; flex-wrap: wrap; gap: 0.8rem")
-          a.btn(href="https://github.com/axodouble/InstaFix", target="_blank", rel="noopener") GitHub
-          a.btn(href="https://git.jas.pe/axodouble/instafix", target="_blank", rel="noopener", style="background: transparent; color: var(--ink); border-color: var(--rule-strong)") git.jas.pe
-        p(style="margin-top: 1.25rem")
-          | InstaFix is open source — the code is available on GitHub and git.jas.pe.
-          br
-          | • Instagram is a trademark of Instagram, Inc. This app is not affiliated with Instagram, Inc.
-    :javascript
-      (function(){var f=document.getElementById("urlform"),i=document.getElementById("urlin"),o=document.getElementById("result"),c=document.getElementById("copybtn"),cur="";function fix(u){try{var p=new URL(u);if(!/(^|\.)instagram\.com$/.test(p.hostname))return"";var h=p.hostname.replace(/^www\./,""),q=p.search&&p.search!=="?direct=0"?p.search:"";return"https://"+h+p.pathname+q}catch(e){return""}}f.addEventListener("submit",function(e){e.preventDefault();var r=fix(i.value);if(!r){i.focus();return}cur=r;o.textContent=r;o.style.display="block";c.href=r;c.style.display="inline-flex"});c.addEventListener("click",function(e){e.preventDefault();if(navigator.clipboard){navigator.clipboard.writeText(cur).then(function(){c.textContent="Copied!";setTimeout(function(){c.textContent="Copy"},1500)})}else{var t=document.createElement("textarea");t.value=cur;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove()}})})();
+      footer.site-footer
+        .footer-main
+          p.footer-brand
+            svg.brand-mark(viewBox="0 -3 195 195", aria-hidden="true", focusable="false")
+              path(fill="currentColor", d="m73.39,0L0,86.02c15.01,24.48,43.89,71.54,59.12,96.37,27.11-6.52,83.11-20,109.93-26.44,2.28-29.24,6.52-83.24,8.82-112.73L73.39,0Zm86.26,147.92c-23.89,5.75-71.6,17.22-95.8,23.05-14.18-23.11-37.46-61.06-51.53-83.99L76.28,12.02l91.05,37.67-7.68,98.23Z")
+              path(fill="currentColor", d="m29.86,119.71l32.89,53.61,98.9-23.79,4.46-56.98-19.06-50.9-17.63,27.2-23.23-45.67-23,47.32-9.66-12.16-43.67,61.38Zm44.39-30.82h0s-5.19,10.69-5.19,10.69l-9.97,4.03-11.76,9.35,26.43-37.15.5,13.08Zm34.65-21.52l-26.05,27.43,23.54-48.44,1.31,2.58,1.2,18.43Zm36.24,6.26l-21.38,22.34,4.33-10.86,17.34-26.74-.28,15.27Z")
+            | InstaFix
+            span.footer-open Open source.
+
+          nav.footer-links(aria-label="Elsewhere")
+            a(href="https://github.com/axodouble/InstaFix", target="_blank", rel="noopener")
+              | GitHub
+              +arrowUpRight()
+            a(href="https://git.jas.pe/axodouble/instafix", target="_blank", rel="noopener")
+              | git.jas.pe
+              +arrowUpRight()
+            a(href="https://jas.pe", target="_blank", rel="noopener")
+              | Made by Jasper
+              +arrowUpRight()
+
+        p.trademark Instagram is a trademark of Instagram, Inc. This app is not affiliated with Instagram, Inc.

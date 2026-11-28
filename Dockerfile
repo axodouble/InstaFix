@@ -32,8 +32,13 @@ FROM scratch
 COPY --from=app-builder /app/instafix /instafix
 # the static assets served at runtime (http.ServeFile reads them from disk):
 COPY --from=app-builder /app/views/style.css /views/style.css
+COPY --from=app-builder /app/views/jas.svg /views/jas.svg
+COPY --from=app-builder /app/views/jas_tile_light.svg /views/jas_tile_light.svg
 COPY --from=app-builder /app/views/jas_tile_dark.svg /views/jas_tile_dark.svg
+COPY --from=app-builder /app/views/jas_texture_light.svg /views/jas_texture_light.svg
 COPY --from=app-builder /app/views/jas_texture_dark.svg /views/jas_texture_dark.svg
+COPY --from=app-builder /app/views/jas_texture_light_transparent.svg /views/jas_texture_light_transparent.svg
+COPY --from=app-builder /app/views/jas_texture_dark_transparent.svg /views/jas_texture_dark_transparent.svg
 # the tls certificates:
 # NB: this pulls directly from the upstream image, which already has ca-certificates:
 COPY --from=alpine:latest /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
