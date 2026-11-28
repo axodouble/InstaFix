@@ -4,6 +4,7 @@
   var INSTAGRAM_HOST = /(^|\.)(instagram\.com|instagr\.am|ddinstagram\.com)$/i;
   var POST_PATH = /^\/(?:p|reel|reels|tv|share|stories)\/[^/]/i;
   var USER_POST_PATH = /^\/[^/]+\/(?:p|reel)\/[^/]/i;
+  var REEL_PATH = /^\/(?:[^/]+\/)?(?:reel|reels|tv)\/([^/]+)\/?$/i;
 
   // Turn an Instagram post URL into the same path on the current InstaFix
   // origin. Already-fixed links are normalised to this origin too, so a
@@ -31,10 +32,15 @@
     return String(origin).replace(/\/+$/, "") + parsed.pathname + parsed.search + parsed.hash;
   }
 
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = { fixUrl: fixUrl };
+  function reelID(pathname) {
+    var match = String(pathname || "").match(REEL_PATH);
+    return match ? match[1] : "";
   }
-  global.InstaFix = { fixUrl: fixUrl };
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { fixUrl: fixUrl, reelID: reelID };
+  }
+  global.InstaFix = { fixUrl: fixUrl, reelID: reelID };
 
   if (typeof document === "undefined") return;
 
@@ -78,6 +84,7 @@
   var output = document.getElementById("fixer-output");
   var link = document.getElementById("result-link");
   var copy = document.getElementById("copybtn");
+  var download = document.getElementById("downloadbtn");
   var copyStatus = document.getElementById("copy-status");
   var fixed = "";
 
@@ -125,6 +132,14 @@
     setError("");
     link.href = fixed;
     link.textContent = fixed;
+
+    var id = reelID(new URL(fixed).pathname);
+    if (download) {
+      download.hidden = !id;
+      if (id) download.href = "/download/" + encodeURIComponent(id);
+      else download.removeAttribute("href");
+    }
+
     output.hidden = false;
     copy.textContent = "Copy";
     if (copyStatus) copyStatus.textContent = "";

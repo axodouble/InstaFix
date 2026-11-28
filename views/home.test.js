@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { fixUrl } = require("./home.js");
+const { fixUrl, reelID } = require("./home.js");
 
 const ORIGIN = "https://m.jas.pe";
 
@@ -35,4 +35,13 @@ test("rejects profiles, roots, non-Instagram hosts, and non-http schemes", () =>
   assert.equal(fixUrl("https://example.com/p/ABC/", ORIGIN), "");
   assert.equal(fixUrl("javascript:alert(1)", ORIGIN), "");
   assert.equal(fixUrl("", ORIGIN), "");
+});
+
+test("extracts a reel id only from reel-like paths", () => {
+  assert.equal(reelID("/reel/ABC/"), "ABC");
+  assert.equal(reelID("/reels/ABC"), "ABC");
+  assert.equal(reelID("/tv/ABC/"), "ABC");
+  assert.equal(reelID("/someone/reel/ABC/"), "ABC");
+  assert.equal(reelID("/p/ABC/"), "");
+  assert.equal(reelID("/reel/ABC/extra"), "");
 });
