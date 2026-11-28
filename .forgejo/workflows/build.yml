@@ -1,4 +1,4 @@
-# Build and publish the InstaFix container image on Forgejo (git.jas.pe),
+# Build and publish the m.jas.pe (originally InstaFix) container image on Forgejo (git.jas.pe),
 # alongside the existing GitHub Actions workflow (.github/workflows/build.yml).
 #
 # Modelled on the cattail Forgejo CI. Two deliberate differences from the

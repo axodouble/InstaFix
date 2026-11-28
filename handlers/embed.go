@@ -65,13 +65,13 @@ func writeBlockedPage(w http.ResponseWriter, url string) {
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="color-scheme" content="light dark"/>
 <meta name="robots" content="noindex"/>
-<title>Cannot access this reel — InstaFix</title>
+<title>Cannot access this reel — m.jas.pe</title>
 <link rel="icon" type="image/svg+xml" href="/jas.svg"/>
 <link rel="stylesheet" href="/style.css"/></head><body>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="topline"></div><div class="shell">
 <header class="site-header">
-  <a class="brand" href="/"><svg class="brand-mark" viewBox="0 -3 195 195" aria-hidden="true" focusable="false"><path fill="currentColor" d="m73.39,0L0,86.02c15.01,24.48,43.89,71.54,59.12,96.37,27.11-6.52,83.11-20,109.93-26.44,2.28-29.24,6.52-83.24,8.82-112.73L73.39,0Zm86.26,147.92c-23.89,5.75-71.6,17.22-95.8,23.05-14.18-23.11-37.46-61.06-51.53-83.99L76.28,12.02l91.05,37.67-7.68,98.23Z"/><path fill="currentColor" d="m29.86,119.71l32.89,53.61,98.9-23.79,4.46-56.98-19.06-50.9-17.63,27.2-23.23-45.67-23,47.32-9.66-12.16-43.67,61.38Zm44.39-30.82h0s-5.19,10.69-5.19,10.69l-9.97,4.03-11.76,9.35,26.43-37.15.5,13.08Zm34.65-21.52l-26.05,27.43,23.54-48.44,1.31,2.58,1.2,18.43Zm36.24,6.26l-21.38,22.34,4.33-10.86,17.34-26.74-.28,15.27Z"/></svg>InstaFix</a>
+  <a class="brand" href="/"><svg class="brand-mark" viewBox="0 -3 195 195" aria-hidden="true" focusable="false"><path fill="currentColor" d="m73.39,0L0,86.02c15.01,24.48,43.89,71.54,59.12,96.37,27.11-6.52,83.11-20,109.93-26.44,2.28-29.24,6.52-83.24,8.82-112.73L73.39,0Zm86.26,147.92c-23.89,5.75-71.6,17.22-95.8,23.05-14.18-23.11-37.46-61.06-51.53-83.99L76.28,12.02l91.05,37.67-7.68,98.23Z"/><path fill="currentColor" d="m29.86,119.71l32.89,53.61,98.9-23.79,4.46-56.98-19.06-50.9-17.63,27.2-23.23-45.67-23,47.32-9.66-12.16-43.67,61.38Zm44.39-30.82h0s-5.19,10.69-5.19,10.69l-9.97,4.03-11.76,9.35,26.43-37.15.5,13.08Zm34.65-21.52l-26.05,27.43,23.54-48.44,1.31,2.58,1.2,18.43Zm36.24,6.26l-21.38,22.34,4.33-10.86,17.34-26.74-.28,15.27Z"/></svg>m.jas.pe</a>
   <nav class="site-nav" aria-label="Primary">
     <a href="https://github.com/axodouble/InstaFix" target="_blank" rel="noopener">GitHub</a>
     <a href="https://git.jas.pe/axodouble/instafix" target="_blank" rel="noopener">git.jas.pe</a>
@@ -80,7 +80,7 @@ func writeBlockedPage(w http.ResponseWriter, url string) {
 <main id="main" class="download-main"><section class="download-card">
   <p class="kicker">Unavailable</p>
   <h1>Instagram is <span class="green">blocking</span> this reel.</h1>
-  <p class="download-copy">We can&rsquo;t fetch this post right now &mdash; Instagram is serving a login checkpoint instead of the video. This is set by Instagram, not InstaFix. Try again later, or open the original on Instagram where you may already be signed in.</p>
+  <p class="download-copy">We can&rsquo;t fetch this post right now &mdash; Instagram is serving a login checkpoint instead of the video. This is set by Instagram, not m.jas.pe. Try again later, or open the original on Instagram where you may already be signed in.</p>
   <div class="download-actions">
     <a class="btn download-btn" href="%s" target="_blank" rel="noopener">Open on Instagram</a>
   </div>
@@ -156,7 +156,7 @@ func Embed(w http.ResponseWriter, r *http.Request) {
 
 	// If User-Agent is not bot, redirect to Instagram. Reels get a small
 	// download page instead, so a browser can save the video without a scrape.
-	viewsData.Title = "InstaFix"
+	viewsData.Title = "m.jas.pe"
 	viewsData.URL = "https://instagram.com" + strings.Replace(r.URL.RequestURI(), "/"+mediaNumParams, "", 1)
 	if !utils.IsBot(r.Header.Get("User-Agent")) {
 		if isReelPath(r.URL.Path) {

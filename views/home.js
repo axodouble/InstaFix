@@ -6,7 +6,7 @@
   var USER_POST_PATH = /^\/[^/]+\/(?:p|reel)\/[^/]/i;
   var REEL_PATH = /^\/(?:[^/]+\/)?(?:reel|reels|tv)\/([^/]+)\/?$/i;
 
-  // Turn an Instagram post URL into the same path on the current InstaFix
+  // Turn an Instagram post URL into the same path on the current m.jas.pe
   // origin. Already-fixed links are normalised to this origin too, so a
   // self-hosted page never sends people somewhere else by accident.
   function fixUrl(value, origin) {

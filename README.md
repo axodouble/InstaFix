@@ -1,8 +1,8 @@
-# InstaFix
+# m.jas.pe
 
 > Instagram is a trademark of Instagram, Inc. This app is not affiliated with Instagram, Inc.
 
-InstaFix serves fixed Instagram image and video embeds. Heavily inspired by [fxtwitter.com](https://fxtwitter.com).
+**m.jas.pe** (originally **InstaFix**) serves fixed Instagram image and video embeds. Heavily inspired by [fxtwitter.com](https://fxtwitter.com).
 
 ## How to use
 
@@ -22,14 +22,14 @@ Add `g.dd` before `instagram.com` to show only the author and the media, without
 
 <img src=".github/assets/no_caption.jpg" width="450">
 
-## Deploy InstaFix yourself (locally)
+## Deploy m.jas.pe yourself (locally)
 
 1. Clone the repository.
 2. Install [Go](https://golang.org/doc/install).
 3. Run `go build`.
 4. Run `./instafix`.
 
-## Deploy InstaFix yourself (cloud)
+## Deploy m.jas.pe yourself (cloud)
 
 1. Pull the latest container image from GHCR and run it.  
    `docker pull ghcr.io/wikidepia/instafix:main`
@@ -39,7 +39,7 @@ Add `g.dd` before `instagram.com` to show only the author and the media, without
 4. Optional: Use a [Kubernetes Deployment file](./scripts/k8s/instafix-deployment.yaml) and a [Kubernetes Ingress configuration file](./scripts/k8s/instafix-ingress.yaml) to deploy to a Kubernetes cluster (with 10 replicas) by issuing `kubectl apply -f .` over the `./scripts/k8s/` folder. [TODO: CockroachDB is not shared between replicas at application level, extract Cockroach into its own Service and allow replicas to communicate to it].
 
 ## Using iOS shortcut (contributed by @JohnMcAnearney)
-You can use the iOS shortcut found here: [Embed in Discord](https://www.icloud.com/shortcuts/3412a4c344fd4c6f99924e525dd3c0a2), in order to quickly embed content using InstaFix. The shortcut works by grabbing the url of the Instagram content you're trying to share, automatically appends 'dd' to where it needs to be, copies this to your device's clipboard and opens Discord. 
+You can use the iOS shortcut found here: [Embed in Discord](https://www.icloud.com/shortcuts/3412a4c344fd4c6f99924e525dd3c0a2), in order to quickly embed content using m.jas.pe. The shortcut works by grabbing the url of the Instagram content you're trying to share, automatically appends 'dd' to where it needs to be, copies this to your device's clipboard and opens Discord. 
 
 Note: Once you've downloaded the shortcut, you will need to: 
 1. Update the value of YOUR_SERVER_URL_HERE by opening the shortcut in the Shortcuts App. The value for this can be a direct message URL or a server URL.
