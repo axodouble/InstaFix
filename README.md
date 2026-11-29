@@ -34,7 +34,8 @@ Add `g.dd` before `instagram.com` to show only the author and the media, without
 ## Deploy InstaFix yourself (cloud)
 
 1. Pull the latest container image from GHCR and run it.  
-   `docker pull ghcr.io/wikidepia/instafix:main`
+   `docker pull ghcr.io/wikidepia/instafix:main` (the rebranded build) or  
+   `docker pull ghcr.io/wikidepia/instafix:faithful` (the faithful upstream-style build from the `feat/faithful` branch)
 2. Run the pulled image with Docker (bound on port 3000):  
     `docker run -d --restart=always -p 3000:3000 ghcr.io/wikidepia/instafix:main`
 3. Optional: set `HOME_REDIRECT_URL` to redirect the homepage (`/`) to a URL (e.g. the original InstaFix reel) instead of serving it:  
