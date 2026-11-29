@@ -50,6 +50,23 @@ func getSharePostID(postID string) (string, error) {
 	return postID, nil
 }
 
+// isReelPath reports whether this route is a reel, reel alias, or TV post.
+func isReelPath(path string) bool {
+	return strings.Contains(path, "/reel/") ||
+		strings.Contains(path, "/reels/") ||
+		strings.Contains(path, "/tv/")
+}
+
+// writeBlockedPage renders a minimal page shown when a reel cannot be fetched
+// or served because of an Instagram limitation (e.g. a login checkpoint).
+// It explains the limitation and links straight to the original reel.
+func writeBlockedPage(w http.ResponseWriter, reelURL string) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusNotFound)
+	w.Write([]byte(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex"/><title>Reel unavailable — InstaFix</title></head><body style="font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem;"><h1>Reel unavailable</h1><p>We can&rsquo;t show this reel right now due to an Instagram limitation — Instagram is serving a login checkpoint instead of the video.</p><p><a href="` + reelURL + `">Press this link</a> to watch the reel on Instagram.</p></body></html>`))
+}
+
 func Embed(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	viewsData := &model.ViewsData{}
@@ -108,16 +125,29 @@ func Embed(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// If User-Agent is not bot, redirect to Instagram
+	// If User-Agent is not bot, redirect to Instagram. Reels get a small
+	// blocked page instead, so a checkpointed reel is explained honestly
+	// instead of bounced.
 	viewsData.Title = "InstaFix"
 	viewsData.URL = "https://instagram.com" + strings.Replace(r.URL.RequestURI(), "/"+mediaNumParams, "", 1)
 	if !utils.IsBot(r.Header.Get("User-Agent")) {
+		if isReelPath(r.URL.Path) {
+			item, derr := scraper.GetData(postID)
+			if derr != nil || item == nil || len(item.Medias) == 0 {
+				writeBlockedPage(w, viewsData.URL)
+				return
+			}
+		}
 		http.Redirect(w, r, viewsData.URL, http.StatusFound)
 		return
 	}
 
 	item, err := scraper.GetData(postID)
 	if err != nil || len(item.Medias) == 0 {
+		if isReelPath(r.URL.Path) {
+			writeBlockedPage(w, viewsData.URL)
+			return
+		}
 		http.Redirect(w, r, viewsData.URL, http.StatusFound)
 		return
 	}

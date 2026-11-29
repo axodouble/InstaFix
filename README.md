@@ -4,6 +4,8 @@
 
 InstaFix serves fixed Instagram image and video embeds. Heavily inspired by [fxtwitter.com](https://fxtwitter.com).
 
+> **This is a fork of [InstaFix](https://github.com/Wikidepia/InstaFix) by Wikidepia, to be updated upstream.**
+
 ## How to use
 
 Add `dd` before `instagram.com` to show Instagram embeds, or
@@ -35,8 +37,10 @@ Add `g.dd` before `instagram.com` to show only the author and the media, without
    `docker pull ghcr.io/wikidepia/instafix:main`
 2. Run the pulled image with Docker (bound on port 3000):  
     `docker run -d --restart=always -p 3000:3000 ghcr.io/wikidepia/instafix:main`
-3. Optional: Use the Docker Compose file in [./scripts/docker-compose.yml](./scripts/docker-compose.yml).
-4. Optional: Use a [Kubernetes Deployment file](./scripts/k8s/instafix-deployment.yaml) and a [Kubernetes Ingress configuration file](./scripts/k8s/instafix-ingress.yaml) to deploy to a Kubernetes cluster (with 10 replicas) by issuing `kubectl apply -f .` over the `./scripts/k8s/` folder. [TODO: CockroachDB is not shared between replicas at application level, extract Cockroach into its own Service and allow replicas to communicate to it].
+3. Optional: set `HOME_REDIRECT_URL` to redirect the homepage (`/`) to a URL (e.g. the original InstaFix reel) instead of serving it:  
+    `docker run -d --restart=always -p 3000:3000 -e HOME_REDIRECT_URL=https://www.instagram.com/reel/XXXX/ ghcr.io/wikidepia/instafix:main`
+4. Optional: Use the Docker Compose file in [./scripts/docker-compose.yml](./scripts/docker-compose.yml).
+5. Optional: Use a [Kubernetes Deployment file](./scripts/k8s/instafix-deployment.yaml) and a [Kubernetes Ingress configuration file](./scripts/k8s/instafix-ingress.yaml) to deploy to a Kubernetes cluster (with 10 replicas) by issuing `kubectl apply -f .` over the `./scripts/k8s/` folder. [TODO: CockroachDB is not shared between replicas at application level, extract Cockroach into its own Service and allow replicas to communicate to it].
 
 ## Using iOS shortcut (contributed by @JohnMcAnearney)
 You can use the iOS shortcut found here: [Embed in Discord](https://www.icloud.com/shortcuts/3412a4c344fd4c6f99924e525dd3c0a2), in order to quickly embed content using InstaFix. The shortcut works by grabbing the url of the Instagram content you're trying to share, automatically appends 'dd' to where it needs to be, copies this to your device's clipboard and opens Discord. 

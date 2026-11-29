@@ -95,7 +95,15 @@ func main() {
 	r.Get("/videos/{postID}/{mediaNum}", handlers.Videos)
 	r.Get("/grid/{postID}", handlers.Grid)
 	r.Get("/oembed", handlers.OEmbed)
+	// Optional: redirect / to a custom URL (e.g. the original InstaFix reel)
+	// instead of serving the homepage. Configured via HOME_REDIRECT_URL.
+	homeRedirectURL := os.Getenv("HOME_REDIRECT_URL")
+
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
+		if homeRedirectURL != "" {
+			http.Redirect(w, r, homeRedirectURL, http.StatusFound)
+			return
+		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		views.Home(w)
 	})
