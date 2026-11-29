@@ -1,7 +1,7 @@
 name: InstaFix
 on:
   push:
-    branches: [main, feat/faithful]
+    branches: [main, neo]
     tags: ["v*"]
   workflow_dispatch:
 env:
@@ -34,10 +34,9 @@ jobs:
 
       - name: Work out the image tags
         id: meta
-        # feat/faithful is a separate codebase (the faithful upstream-style
-        # build). Its branch image is tagged :faithful, so both codebases can
-        # be pulled side by side without colliding: main keeps the plain tags
-        # (:main, vX.Y.Z, :latest).
+        # main is the faithful upstream-style build: it owns :main, :latest
+        # and all v* releases. neo is the rebranded fork build: it is only
+        # ever published as :neo.
         run: |
           set -eu
           {
@@ -46,8 +45,8 @@ jobs:
               # v* tag release (tags live on their own refs, not branches)
               echo "${{ env.IMAGE_NAME }}:${GITHUB_REF_NAME}"
               echo "${{ env.IMAGE_NAME }}:latest"
-            elif [ "$GITHUB_REF" = "refs/heads/feat/faithful" ]; then
-              echo "${{ env.IMAGE_NAME }}:faithful"
+            elif [ "$GITHUB_REF" = "refs/heads/neo" ]; then
+              echo "${{ env.IMAGE_NAME }}:neo"
             else
               echo "${{ env.IMAGE_NAME }}:main"
               echo "${{ env.IMAGE_NAME }}:latest"
@@ -60,7 +59,7 @@ jobs:
         with:
           context: .
           platforms: linux/arm, linux/arm64, linux/amd64
-          # Publish on v* tags and on the two tracked branches (main and
-          # feat/faithful); other refs, if ever added, build without pushing.
-          push: ${{ startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/faithful' }}
+          # Publish on v* tags and on the two tracked branches (main and neo);
+          # other refs, if ever added, build without pushing.
+          push: ${{ startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/neo' }}
           tags: ${{ steps.meta.outputs.tags }}
