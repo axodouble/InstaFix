@@ -17,8 +17,9 @@
 #
 #        Settings -> Applications -> Access Tokens  (scope: write:package)
 #
-# Publishing happens on v* tags. Pushes to main build without pushing, so a
-# broken main is caught without churning the registry with unwanted tags.
+# Publishing happens on v* tags (version + :latest) and on main (branch
+# image :main + :latest). Other refs build without pushing, so a broken
+# branch is caught without churning the registry with unwanted tags.
 name: build
 
 on:
@@ -74,7 +75,7 @@ jobs:
       # The automatic Actions token cannot push packages; a hand-made
       # write:package token (secret REGISTRY_TOKEN) is required.
       - name: check the registry credentials exist
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' }}
         env:
           TOKEN: ${{ secrets.REGISTRY_TOKEN }}
         run: |
@@ -83,9 +84,9 @@ jobs:
             exit 1
           fi
 
-      - name: log in to the registry
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: https://github.com/docker/login-action@v3
+       - name: log in to the registry
+         if: ${{ startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' }}
+         uses: https://github.com/docker/login-action@v3
         with:
           registry: git.jas.pe
           username: ${{ secrets.REGISTRY_USER || github.repository_owner }}
@@ -104,6 +105,9 @@ jobs:
             if [ "${GITHUB_REF#refs/tags/}" != "$GITHUB_REF" ]; then
               echo "$IMAGE:$GITHUB_REF_NAME"
               echo "$IMAGE:latest"
+            elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
+              echo "$IMAGE:main"
+              echo "$IMAGE:latest"
             else
               echo "$IMAGE:ci"
             fi
@@ -116,7 +120,7 @@ jobs:
           platforms: linux/arm,linux/arm64,linux/amd64
           # A push needs a tag; a main build never publishes one, so it only
           # has to prove the Dockerfile still builds on every arch.
-          push: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          push: ${{ startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' }}
           tags: ${{ steps.meta.outputs.tags }}
           # Forgejo's registry wants a plain multi-arch manifest; the
           # provenance attestation buildx adds by default shows up as a
