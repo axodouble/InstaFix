@@ -84,9 +84,9 @@ jobs:
             exit 1
           fi
 
-       - name: log in to the registry
-         if: ${{ startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' }}
-         uses: https://github.com/docker/login-action@v3
+      - name: log in to the registry
+        if: ${{ startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' }}
+        uses: https://github.com/docker/login-action@v3
         with:
           registry: git.jas.pe
           username: ${{ secrets.REGISTRY_USER || github.repository_owner }}
