@@ -1,9 +1,15 @@
 name: InstaFix
+# build trigger: push to main (faithful) -> :main, :latest, v*
 on:
   push:
-    branches: [main, neo]
+    branches: [main]
     tags: ["v*"]
+  # Manual build+push of the faithful image (:main, :latest).
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Extra image tag (default: main)"
+        default: "main"
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
@@ -37,18 +43,19 @@ jobs:
         # main is the faithful upstream-style build: it owns :main, :latest
         # and all v* releases. neo is the rebranded fork build: it is only
         # ever published as :neo.
+        # Faithful build (this is the main branch). It owns :main and :latest
+        # on every push, and the version tag + :latest on v* releases. A manual
+        # workflow_dispatch also builds+pushes, tagged by the optional input
+        # (default "main") so you can force a rebuild.
         run: |
           set -eu
           {
             echo 'tags<<TAGS_EOF'
             if [ "${GITHUB_REF#refs/tags/}" != "$GITHUB_REF" ]; then
-              # v* tag release (tags live on their own refs, not branches)
               echo "${{ env.IMAGE_NAME }}:${GITHUB_REF_NAME}"
               echo "${{ env.IMAGE_NAME }}:latest"
-            elif [ "$GITHUB_REF" = "refs/heads/neo" ]; then
-              echo "${{ env.IMAGE_NAME }}:neo"
             else
-              echo "${{ env.IMAGE_NAME }}:main"
+              echo "${{ env.IMAGE_NAME }}:${{ inputs.tag }}"
               echo "${{ env.IMAGE_NAME }}:latest"
             fi
             echo 'TAGS_EOF'
@@ -59,7 +66,7 @@ jobs:
         with:
           context: .
           platforms: linux/arm, linux/arm64, linux/amd64
-          # Publish on v* tags and on the two tracked branches (main and neo);
-          # other refs, if ever added, build without pushing.
-          push: ${{ startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/neo' }}
+          # This workflow only runs on main (push, v* tag, or manual
+          # dispatch), all of which should publish.
+          push: true
           tags: ${{ steps.meta.outputs.tags }}
